@@ -11,7 +11,7 @@
 
 <meta charset="utf-8"/>
 <meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Blog | Latest News & Advice | Donnelly’s Recycling</title>
+<title>Blog | Latest News &amp; Advice | Donnelly’s Recycling</title>
 
 <link href="favicon-32x32.png" rel="icon" sizes="32x32" type="image/png"/>
 <link href="favicon-16x16.png" rel="icon" sizes="16x16" type="image/png"/>
@@ -21,8 +21,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&display=swap" rel="stylesheet"/>
 
 <meta content="index, follow" name="robots"/>
-<meta content="Read the latest news, clearance tips, and recycling advice from the experts at Donnelly’s Recycling." name="description"/>
-<link href="https://donnellysrecycling.co.uk/blog" rel="canonical">
+<meta content="Read the latest news, clearance tips, and practical advice on property clearances, soft strip-outs and waste disposal from Donnelly’s Recycling." name="description"/>
+<link href="https://donnellysrecycling.co.uk/blog" rel="canonical"/>
 
 <link href="styles.css" rel="stylesheet"/>
 </head>
@@ -32,7 +32,7 @@
 <nav class="nav-bar">
   <div class="nav-container">
     <a class="logo" href="index" aria-label="Donnelly's Recycling home">
-      <img src="4449.png" alt="Donnelly's Recycling Logo" class="header-logo-img">
+      <img src="4449.png" alt="Donnelly's Recycling Logo" class="header-logo-img"/>
     </a>
     <input class="nav-toggle" id="nav-toggle" type="checkbox"/>
     <label aria-label="Open navigation" class="burger-menu" for="nav-toggle">
@@ -64,9 +64,9 @@
       <li class="dropdown">
         <a class="dropdown-toggle" href="soft-strip-out-nottingham">Soft Strip-Outs</a>
         <ul class="dropdown-menu">
-          <li><a href="soft-strip-out-nottingham">Nottingham & East Midlands</a></li>
+          <li><a href="soft-strip-out-nottingham">Nottingham &amp; East Midlands</a></li>
           <li><a href="soft-strip-out-loughborough">Loughborough</a></li>
-          <li><a href="commercial-soft-strip-out">Commercial & Larger Projects</a></li>
+          <li><a href="commercial-soft-strip-out">Commercial &amp; Larger Projects</a></li>
         </ul>
       </li>
       <li><a href="blog">Blog</a></li>
@@ -83,7 +83,7 @@
 <section class="section page-intro">
   <h1 class="page-title">Donnelly’s Recycling Blog</h1>
   <p class="lead">
-    Stay up to date with our latest house clearances, recycling tips, and professional advice on waste management.
+    Stay up to date with our latest clearances, case studies, and practical advice on property clearances, soft strip-outs and waste disposal.
   </p>
 </section>
 
@@ -98,7 +98,7 @@
     </div>
 
     <div class="card">
-      <h3>Why Fridge Freezer Collection & Disposal Isn't Free</h3>
+      <h3>Why Fridge Freezer Collection &amp; Disposal Isn't Free</h3>
       <p>Discover why fridge freezer disposal incurs costs, including ozone-depleting gas regulations, commercial tipping fees, and heavy lifting.</p>
       <p><a href="why-fridge-freezer-disposal-isnt-free" class="link-accent">Read full article →</a></p>
     </div>
@@ -126,9 +126,12 @@
 
 <section aria-label="Contact form" class="section" id="contact">
   <h2 style="text-align:center;">Need a Quote?</h2>
-  <p class="lead" style="text-align:center;">Have a question about a clearance? Get in touch today.</p>
+  <p class="lead" style="text-align:center;">Have a question about a clearance or strip-out? Get in touch today.</p>
   <form action="/thank-you" data-netlify="true" id="quote-form" method="POST" name="quote" netlify-honeypot="bot-field">
     <input name="form-name" type="hidden" value="quote"/>
+    <p style="display:none;">
+      <label>Don’t fill this out if you're human: <input name="bot-field"/></label>
+    </p>
     <input name="Name" placeholder="Your Name" required=""/>
     <input name="Phone" placeholder="Phone Number" required=""/>
     <input name="Email" placeholder="Email Address" required="" type="email"/>
@@ -138,15 +141,19 @@
 </section>
 
 <footer>
-  <div>Licensed Waste Carrier <strong>CBDU491542</strong></div>
+  <div>Upper Tier Licensed Waste Carrier <strong>CBDU491542</strong></div>
   <div>© <span id="y"></span> Donnelly’s Recycling</div>
   <div class="footer-badge">
-    <img alt="Premium service badge" class="footer-seal" src="4449.png"/>
+    <img alt="Donnelly's Recycling logo" class="footer-seal" src="4449.png"/>
   </div>
 </footer>
 </div>
 
-<div class="callbar"><a href="tel:07789093755" style="color:#fff; text-decoration:none;">📞 Call Now – Same Day Clearance</a></div>
+<div class="callbar"><a href="tel:07789093755" style="color:#fff; text-decoration:none;">📞 Call Now – Free Clearance Quote</a></div>
+<script>
+  const y = document.getElementById('y');
+  if (y) y.textContent = new Date().getFullYear();
+</script>
 <script defer src="main.js"></script>
 </body>
 </html>
