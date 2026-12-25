@@ -12,74 +12,51 @@ export default async (req, context) => {
     const CID_READ_URL = "https://www.google.com/maps?cid=14989160805684334058";
     const WRITE_URL = "https://g.page/r/CerNBThWMgTQEBM/review";
 
-    async function fetchDetails(placeId) {
-      const detailsUrl =
-        "https://maps.googleapis.com/maps/api/place/details/json" +
-        "?place_id=" + encodeURIComponent(placeId) +
-        "&fields=name,rating,user_ratings_total,reviews,url" +
-        "&key=" + encodeURIComponent(API_KEY);
-      const res = await fetch(detailsUrl);
-      return await res.json();
-    }
+    // Use Places API (New) Text Search with includePureServiceAreaBusinesses: true
+    // Legacy findplacefromtext cannot see hidden-address Service Area Businesses.
+    const searchRes = await fetch("https://places.googleapis.com/v1/places:searchText", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Goog-Api-Key": API_KEY,
+        "X-Goog-FieldMask":
+          "places.id,places.displayName,places.rating,places.userRatingCount,places.reviews",
+      },
+      body: JSON.stringify({
+        textQuery: "Donnelly's Recycling Nottingham",
+        includePureServiceAreaBusinesses: true,
+        maxResultCount: 1,
+      }),
+    });
 
-    async function findPlaceIdByName() {
-      const query = "Donnelly's Recycling Nottingham";
-      const findUrl =
-        "https://maps.googleapis.com/maps/api/place/findplacefromtext/json" +
-        "?input=" + encodeURIComponent(query) +
-        "&inputtype=textquery" +
-        "&fields=place_id,name,formatted_address" +
-        "&key=" + encodeURIComponent(API_KEY);
-      const res = await fetch(findUrl);
-      const json = await res.json();
-      const cand = (json && json.candidates && json.candidates[0]) || null;
-      return { placeId: cand?.place_id || null, debug: json };
-    }
+    const data = await searchRes.json();
 
-    let detailsJson = null;
-    let placeId = process.env.GOOGLE_PLACE_ID || null;
-
-    // 1) Try env GOOGLE_PLACE_ID first if set
-    if (placeId) {
-      detailsJson = await fetchDetails(placeId);
-    }
-
-    // 2) If missing or invalid (e.g. NOT_FOUND after SAB switch), auto-search by name
-    if (!detailsJson || detailsJson.status !== "OK" || !detailsJson.result) {
-      const lookup = await findPlaceIdByName();
-      if (!lookup.placeId) {
-        return new Response(JSON.stringify({ ok: false, error: "Place not found", debug: lookup.debug }), {
+    if (!searchRes.ok || !data.places || data.places.length === 0) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Place not found", debug: data }),
+        {
           status: 404,
           headers: { "content-type": "application/json" },
-        });
-      }
-      placeId = lookup.placeId;
-      detailsJson = await fetchDetails(placeId);
+        }
+      );
     }
 
-    if (!detailsJson || detailsJson.status !== "OK" || !detailsJson.result) {
-      return new Response(JSON.stringify({ ok: false, error: "Place details error", debug: detailsJson }), {
-        status: 502,
-        headers: { "content-type": "application/json" },
-      });
-    }
-
-    const r = detailsJson.result;
-    const reviews = Array.isArray(r.reviews)
-      ? r.reviews.slice(0, 6).map((rv) => ({
-          author_name: rv.author_name || "Customer",
-          rating: rv.rating || null,
-          text: rv.text || "",
-          relative_time_description: rv.relative_time_description || "",
+    const place = data.places[0];
+    const reviews = Array.isArray(place.reviews)
+      ? place.reviews.slice(0, 6).map((rv) => ({
+          author_name: rv.authorAttribution?.displayName || "Customer",
+          rating: rv.rating ?? null,
+          text: rv.text?.text || rv.originalText?.text || "",
+          relative_time_description: rv.relativePublishTimeDescription || "",
         }))
       : [];
 
     return new Response(
       JSON.stringify({
         ok: true,
-        name: r.name || "Donnelly's Recycling",
-        rating: r.rating ?? null,
-        user_ratings_total: r.user_ratings_total ?? null,
+        name: place.displayName?.text || "Donnelly's Recycling",
+        rating: place.rating ?? null,
+        user_ratings_total: place.userRatingCount ?? null,
         url: CID_READ_URL,
         reviews,
         links: {
